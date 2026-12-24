@@ -443,7 +443,7 @@ textarea.campo{min-height:88px;resize:vertical}
           <circle cx="130" cy="128" r="3.4" fill="#ddbd88"/>
         </g>
       </svg>
-      <div class="cuando"><span class="dia-txt">Domingo 11 de abril</span><span class="hora">11:30<small>hs</small></span></div>
+      <div class="cuando"><span class="dia-txt">Domingo 11 de abril</span><span class="hora">12:30<small>hs</small></span></div>
       <p class="lugar-nombre">Parroquia Inmaculada Concepción</p>
       <p class="lugar-dir">Av. Sofía Terrero de Santamarina 551, Monte Grande</p>
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Parroquia%20Inmaculada%20Concepci%C3%B3n%2C%20Av.%20Sof%C3%ADa%20Terrero%20de%20Santamarina%20551%2C%20Monte%20Grande">
@@ -477,7 +477,7 @@ textarea.campo{min-height:88px;resize:vertical}
         </g>
         <path d="M30 126h100" stroke="#b9a08f"/>
       </svg>
-      <div class="cuando"><span class="dia-txt">Domingo 11 de abril</span><span class="hora">13:00<small>hs</small></span></div>
+      <div class="cuando"><span class="dia-txt">Domingo 11 de abril</span><span class="hora">13:30<small>hs</small></span></div>
       <p class="lugar-nombre">Jano's Canning</p>
       <p class="lugar-dir">Lorenza Zenavilla 443, Canning</p>
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Jano%27s%20Canning%2C%20Lorenza%20Zenavilla%20443%2C%20Canning">
@@ -641,7 +641,7 @@ const CONFIG = {
 };
 
 const BODA = {
-  inicio: '2027-04-11T11:30:00-03:00',
+  inicio: '2027-04-11T12:30:00-03:00',
   fin:    '2027-04-11T20:00:00-03:00',
   playlist: 'https://open.spotify.com/playlist/48eZ4otlz1gsSguqYAtLQ3?si=sxWiOSXARaaHsKrFgabrqA&utm_source=copy-link&pt=5f6184feb643f6ed88346b0de946812c&pi=yCPJioTQQ5Gl6',
   musica: { youtube: 'https://www.youtube.com/watch?v=QgaTQ5-XfMM', desde: 0 }, // ← pegá acá el link de YouTube de la canción (y en "desde", el segundo donde arranca)
@@ -959,7 +959,7 @@ contenedor.addEventListener('click', (e) => {
 
 /* ---------------- Calendario ---------------- */
 function aUtc(iso) { return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
-const DETALLE_CAL = 'Misa 11:30 hs: Parroquia Inmaculada Concepción, Av. Sofía Terrero de Santamarina 551, Monte Grande.\nFiesta 13 hs: Jano\'s Canning, Lorenza Zenavilla 443, Canning.\nDress code: elegante (blanco, beige y crema se reservan para los novios).';
+const DETALLE_CAL = 'Misa 12:30 hs: Parroquia Inmaculada Concepción, Av. Sofía Terrero de Santamarina 551, Monte Grande.\nFiesta 13:30 hs: Jano\'s Canning, Lorenza Zenavilla 443, Canning.\nDress code: elegante (blanco, beige y crema se reservan para los novios).';
 const URL_GCAL = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
   + '&text=' + encodeURIComponent('Casamiento de Nati y Dani')
   + '&dates=' + aUtc(BODA.inicio) + '/' + aUtc(BODA.fin)
@@ -982,7 +982,7 @@ function descargarIcs() {
 }
 $('btnAgendar').addEventListener('click', () => {
   abrirModal(`${cabModal(t('Agendá la fecha', 'Agenden la fecha'))}
-    <p style="margin:0 0 14px;color:var(--tinta-suave)">Domingo 11 de abril de 2027 · 11:30 hs</p>
+    <p style="margin:0 0 14px;color:var(--tinta-suave)">Domingo 11 de abril de 2027 · 12:30 hs</p>
     <div class="opciones-hoja">
       <a class="btn ancho" id="btnGcal" target="_blank" rel="noopener" href="${URL_GCAL}">Google Calendar</a>
       <button class="btn suave ancho" type="button" id="btnIcs">iPhone / otro calendario</button>
