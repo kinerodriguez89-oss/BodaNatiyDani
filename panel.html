@@ -109,6 +109,9 @@ table.edades tr.tot td{font-weight:500;border-top:1px solid var(--tinta-tenue)}
 .dieta-tag{font-size:12px;color:var(--terracota-osc);background:var(--rosa-claro);border-radius:6px;padding:1px 6px}
 .mensaje{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--tinta-suave);margin:8px 0 0;padding-left:10px;border-left:2px solid var(--rosa)}
 .notas{font-size:13px;color:var(--tinta-suave);margin-top:6px}
+.enviada{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 14px 6px 10px;border:1px dashed var(--linea);border-radius:999px;font-size:14px;color:var(--tinta-suave);cursor:pointer;user-select:none;-webkit-user-select:none}
+.enviada input{width:18px;height:18px;margin:0;accent-color:var(--salvia-osc);cursor:pointer}
+.enviada.si{background:var(--salvia-claro);border:1px solid #cfd7c4;color:var(--salvia-osc);font-weight:400}
 .grupo-acc{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 
 table.t{width:100%;border-collapse:collapse;font-size:14px}
@@ -337,6 +340,11 @@ const store = {
     if (DEMO) { const d = demoLeer(); d.ajustes[clave] = valor; demoGuardar(d); return; }
     chk(await sb.from('boda_ajustes').upsert({ clave, valor }));
   },
+  // Invitaciones enviadas: una fila por grupo en boda_ajustes ("enviada:<id>" → fecha; vacío = sin enviar)
+  async marcarEnviadas(ids, valor) {
+    if (DEMO) { const d = demoLeer(); ids.forEach(id => { d.ajustes['enviada:' + id] = valor; }); demoGuardar(d); return; }
+    chk(await sb.from('boda_ajustes').upsert(ids.map(id => ({ clave: 'enviada:' + id, valor }))));
+  },
   // Pasa una persona sola a la otra lista, en un grupo nuevo con su nombre
   async moverASuLista(persona, suplente) {
     if (DEMO) {
@@ -404,6 +412,8 @@ function estadoGrupo(g) {
   if (ints.some(i => i.asiste === null)) return 'pendiente';
   return 'novan';
 }
+const enviadaEl = (g) => datos.ajustes['enviada:' + g.id] || '';
+const pasaFiltro = (g, f) => f === 'todos' || (f === 'enviadas' ? !!enviadaEl(g) : f === 'sinenviar' ? !enviadaEl(g) : estadoGrupo(g) === f);
 function totales() {
   const t = { grupos: 0, respondieron: 0, vienen: 0, edadPend: 0, sinMesa: 0, si: 0, no: 0, pend: 0, dietas: {}, suplentes: 0,
     edad: { adulto: { inv: 0, si: 0 }, m17: { inv: 0, si: 0 }, m5: { inv: 0, si: 0 }, pend: { inv: 0, si: 0 } } };
@@ -465,7 +475,8 @@ function vResumen(v) {
     <div class="tarjeta">
       <div class="fila-flex"><h2>Respuestas</h2><span class="esp"></span><span class="muted">${t.respondieron} de ${t.grupos} grupos</span></div>
       <div class="barra" aria-hidden="true"><i style="width:${pct(t.si)};background:var(--salvia)"></i><i style="width:${pct(t.no)};background:var(--rosa)"></i></div>
-      <p class="chiquito muted" style="margin:8px 0 0">Plazo para confirmar: <b>${esc(fechaLarga(datos.ajustes.fecha_limite))}</b> · <a href="#" data-ir="ajustes">cambiar</a></p>
+      <p class="chiquito muted" style="margin:8px 0 0">Invitaciones enviadas: <b>${titulares().filter(enviadaEl).length} de ${t.grupos}</b> · <a href="#" data-ir="invitados">ver</a></p>
+      <p class="chiquito muted" style="margin:4px 0 0">Plazo para confirmar: <b>${esc(fechaLarga(datos.ajustes.fecha_limite))}</b> · <a href="#" data-ir="ajustes">cambiar</a></p>
     </div>
     <div class="tarjeta">
       <h2>Para el salón</h2>
@@ -487,10 +498,10 @@ function vGrupos(v, sup) {
   const q = busqueda.toLowerCase();
   const base = datos.grupos.filter(g => !!g.suplente === sup);
   const lista = base
-    .filter(g => sup || filtro === 'todos' || estadoGrupo(g) === filtro)
+    .filter(g => sup || pasaFiltro(g, filtro))
     .filter(g => !q || g.nombre.toLowerCase().includes(q) || g.codigo.toLowerCase().includes(q) || (g.integrantes || []).some(i => i.nombre.toLowerCase().includes(q)))
     .sort(porNombre);
-  const cuenta = (f) => base.filter(g => f === 'todos' || estadoGrupo(g) === f).length;
+  const cuenta = (f) => base.filter(g => pasaFiltro(g, f)).length;
   const personas = base.reduce((n, g) => n + (g.integrantes || []).length, 0);
   v.innerHTML = `
     ${sup ? '<p class="leyenda">Gente para invitar si alguien no viene. No suman en los totales y su código <b>no abre</b> la invitación hasta que los pases a invitados. Con <b>→ Invitado</b> pasás a una sola persona del grupo.</p>'
@@ -500,14 +511,19 @@ function vGrupos(v, sup) {
       <button class="btn" id="btnNuevo">${sup ? '+ Nuevo suplente' : '+ Nuevo grupo'}</button>
     </div>
     ${sup ? '' : `<div class="filtros">
-      ${[['todos', 'Todos'], ['confirmado', 'Confirmados'], ['pendiente', 'Pendientes'], ['novan', 'No van']].map(([k, t]) =>
+      ${[['todos', 'Todos'], ['confirmado', 'Confirmados'], ['pendiente', 'Pendientes'], ['novan', 'No van'], ['sinenviar', 'Sin enviar'], ['enviadas', 'Enviadas']].map(([k, t]) =>
         `<button data-filtro="${k}" aria-pressed="${filtro === k}">${t} (${cuenta(k)})</button>`).join('')}
-    </div>`}
+    </div>
+    ${filtro === 'sinenviar' && lista.length > 1 ? `<p style="margin:0 0 12px"><button class="btn suave chico" id="btnTodasEnviadas">✓ Marcar ${lista.length === base.length ? 'todas' : 'estas ' + lista.length} como enviadas</button></p>` : ''}`}
     <div id="lista">
       ${lista.length ? lista.map(grupoHtml).join('') : `<div class="vacio">${base.length ? 'No hay grupos con ese filtro.' : sup ? 'Todavía no hay suplentes.' : 'Todavía no cargaste invitados. Tocá “+ Nuevo grupo”.'}</div>`}
     </div>`;
   $('buscar').addEventListener('input', (e) => { busqueda = e.target.value; const pos = e.target.selectionStart; render(); const nb = $('buscar'); nb.focus(); nb.setSelectionRange(pos, pos); });
   $('btnNuevo').onclick = () => abrirEditor(null, sup);
+  if ($('btnTodasEnviadas')) $('btnTodasEnviadas').onclick = async () => {
+    if (!confirm(`¿Marcar ${lista.length} invitaciones como enviadas?`)) return;
+    try { await store.marcarEnviadas(lista.map(g => g.id), new Date().toISOString()); await recargar(); toast(`${lista.length} marcadas como enviadas`); } catch (err) { errorGen(err); }
+  };
 }
 
 function grupoHtml(g) {
@@ -539,6 +555,7 @@ function grupoHtml(g) {
       </ul>
       ${g.mensaje ? `<p class="mensaje">“${esc(g.mensaje)}”</p>` : ''}
       ${g.notas ? `<div class="notas">📝 ${esc(g.notas)}</div>` : ''}
+      ${g.suplente ? '' : `<label class="enviada ${enviadaEl(g) ? 'si' : ''}"><input type="checkbox" data-enviada="${esc(g.id)}" ${enviadaEl(g) ? 'checked' : ''}>${enviadaEl(g) ? 'Invitación enviada · ' + new Date(enviadaEl(g)).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' }) : 'Invitación enviada'}</label>`}
       <div class="grupo-acc">
         ${g.suplente
           ? `<button class="btn chico" data-acc="ainvitados">${ints.length > 1 ? 'Pasar todo el grupo a invitados' : 'Pasar a invitados'}</button>`
@@ -887,7 +904,13 @@ $('vista').addEventListener('click', async (e) => {
 $('vista').addEventListener('change', async (e) => {
   const t = e.target;
   try {
-    if (t.dataset.mesaPersona) {
+    if (t.dataset.enviada) {
+      const g = datos.grupos.find(x => x.id === t.dataset.enviada), si = t.checked;
+      t.disabled = true;
+      try { await store.marcarEnviadas([g.id], si ? new Date().toISOString() : ''); }
+      catch (err) { t.checked = !si; t.disabled = false; throw err; }
+      await recargar(); toast(si ? `${g.nombre}: enviada ✓` : `${g.nombre}: sin enviar`);
+    } else if (t.dataset.mesaPersona) {
       const v = t.value ? +t.value : null;
       await store.asignarMesa([t.dataset.mesaPersona], v);
       await recargar(); toast(v ? 'Ubicado en ' + nombreMesa(v) : 'Quedó sin mesa');
@@ -924,14 +947,14 @@ function descargarCsv(nombre, filas) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 function exportarInvitados() {
-  const filas = [['Grupo', 'Código', 'Suplente', 'Nombre', 'Edad', 'Asiste', 'Restricción', 'Detalle', 'Mesa', 'Respondió', 'Mensaje', 'Notas', 'Link']];
+  const filas = [['Grupo', 'Código', 'Suplente', 'Nombre', 'Edad', 'Asiste', 'Restricción', 'Detalle', 'Mesa', 'Respondió', 'Mensaje', 'Notas', 'Link', 'Enviada']];
   [...datos.grupos].sort((a, b) => (a.suplente - b.suplente) || porNombre(a, b)).forEach(g => {
     [...g.integrantes].sort((a, b) => a.orden - b.orden).forEach(i => filas.push([
       g.nombre, g.codigo, g.suplente ? 'Sí' : 'No', i.nombre, EDADES[edadDe(i)],
       i.asiste === true ? 'Sí' : i.asiste === false ? 'No' : 'A confirmar',
       i.asiste ? DIETAS[i.dieta] : '', i.asiste && i.dieta === 'otro' ? (i.dieta_detalle || '') : '',
       i.asiste === false ? '' : nombreMesa(i.mesa_id),
-      g.respondido_at ? fechaCorta(g.respondido_at) : '', g.mensaje || '', g.notas || '', g.suplente ? '' : linkGrupo(g)
+      g.respondido_at ? fechaCorta(g.respondido_at) : '', g.mensaje || '', g.notas || '', g.suplente ? '' : linkGrupo(g), enviadaEl(g) ? fechaCorta(enviadaEl(g)) : ''
     ]));
   });
   descargarCsv('invitados-boda.csv', filas);
