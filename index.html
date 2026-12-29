@@ -226,6 +226,26 @@ h2.titulo{font-family:var(--serif);font-weight:500;font-size:clamp(34px,9vw,44px
 .reservados figcaption{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--tinta-suave)}
 .nota-dress{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.4;color:var(--tinta-suave);max-width:28ch;margin:4px auto 0}
 
+/* Playlist: sugerir temas */
+.p-terra .dibujo{width:clamp(110px,32vw,140px);margin:8px auto 4px}
+.form-tema{background:var(--papel);border:1px solid var(--linea);border-radius:20px;padding:14px;margin:18px auto 0;max-width:min(400px,calc(100% - 20px));box-shadow:var(--sombra);display:grid;gap:8px}
+.form-tema .campo{text-align:center}
+.form-tema .campo::placeholder{color:#8f776d}
+.form-tema .msg-error{min-height:0;margin:0}
+.form-tema .msg-error:empty{display:none}
+.mis-temas{margin:14px auto 0;max-width:min(400px,calc(100% - 20px))}
+.mis-temas .sobrelinea{font-size:11px}
+.mis-temas ul{list-style:none;margin:6px 0 0;padding:2px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-height:122px;overflow-y:auto}
+.mis-temas ul.larga{padding-bottom:18px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+.mis-temas li{display:flex;align-items:center;max-width:100%;background:var(--papel);border:1px solid var(--linea);border-radius:18px;padding-left:14px;text-align:left;line-height:1.25}
+.mis-temas li.nuevo{animation:aparece .5s ease both}
+.mis-temas .tx{min-width:0;padding:6px 0;overflow-wrap:anywhere;font-family:var(--serif);font-size:17px;font-weight:500}
+.mis-temas .tx small{font-family:var(--sans);font-size:13px;font-weight:300;color:var(--tinta-suave)}
+.mis-temas .quitar{border:0;background:none;cursor:pointer;color:var(--tinta-suave);font-size:18px;line-height:1;min-width:36px;min-height:36px;padding:0;flex:none}
+.escuchar{margin:16px 0 0}
+@media (prefers-reduced-motion:reduce){.mis-temas li.nuevo{animation:none}}
+@media (max-height:700px){.p-terra .dibujo{width:92px;margin:4px auto 0}.p-terra .texto{margin-top:6px;font-size:16px}.form-tema{margin-top:12px;padding:12px}.mis-temas{margin-top:10px}.mis-temas ul{max-height:64px}.escuchar{margin-top:12px}}
+
 /* Instagram */
 .handle{font-family:var(--serif);font-size:28px;font-weight:500;margin:14px 0 18px;overflow-wrap:anywhere}
 
@@ -544,11 +564,21 @@ textarea.campo{min-height:88px;resize:vertical}
         <ellipse cx="136" cy="82" rx="5" ry="4" fill="#a3ae95" stroke="none" transform="rotate(-20 136 82)"/>
         </g>
       </svg>
-      <p class="texto" data-p="Súmense a nuestra playlist y recomienden las canciones que no pueden faltar en la fiesta.">Sumate a nuestra playlist y recomendá las canciones que no pueden faltar en la fiesta.</p>
-      <p style="margin:20px 0 0">
-        <a class="btn" id="linkPlaylist" target="_blank" rel="noopener">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7 9.5c3.5-1 7.5-.6 10.3 1M7.6 12.6c3-.8 6.3-.4 8.7 1M8.2 15.5c2.4-.6 4.9-.3 6.9.8" fill="none" stroke="#c28567" stroke-width="1.6" stroke-linecap="round"/></svg>
-          Ir a la playlist en Spotify
+      <p class="texto" data-p="Cuéntennos qué temas no pueden faltar en la fiesta y los sumamos a la playlist.">Contanos qué temas no pueden faltar en la fiesta y los sumamos a la playlist.</p>
+      <form class="form-tema" id="formTema" autocomplete="off" novalidate>
+        <input class="campo" id="temaTitulo" maxlength="200" placeholder="Nombre del tema" aria-label="Nombre del tema" enterkeyhint="next">
+        <input class="campo" id="temaArtista" maxlength="200" placeholder="Artista (opcional)" aria-label="Artista (opcional)" enterkeyhint="send">
+        <p class="msg-error" id="errorTema" role="alert"></p>
+        <button class="btn ancho" type="submit" id="btnTema">Sumar tema</button>
+      </form>
+      <div class="mis-temas oculto" id="misTemas">
+        <div class="sobrelinea" data-p="Sus temas">Tus temas</div>
+        <ul id="listaTemas"></ul>
+      </div>
+      <p class="escuchar">
+        <a class="btn suave chico" id="linkPlaylist" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#c28567"/><path d="M7 9.5c3.5-1 7.5-.6 10.3 1M7.6 12.6c3-.8 6.3-.4 8.7 1M8.2 15.5c2.4-.6 4.9-.3 6.9.8" fill="none" stroke="#fffaf4" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Escuchar la playlist
         </a>
       </p>
     </div>
@@ -643,7 +673,7 @@ const CONFIG = {
 const BODA = {
   inicio: '2027-04-11T12:30:00-03:00',
   fin:    '2027-04-11T22:00:00-03:00',
-  playlist: 'https://open.spotify.com/playlist/48eZ4otlz1gsSguqYAtLQ3?si=sxWiOSXARaaHsKrFgabrqA&utm_source=copy-link&pt=5f6184feb643f6ed88346b0de946812c&pi=yCPJioTQQ5Gl6',
+  playlist: 'https://open.spotify.com/playlist/48eZ4otlz1gsSguqYAtLQ3', // link común, sin ?pt=… (el de "Invitar colaboradores" vence a los 7 días)
   musica: { youtube: 'https://www.youtube.com/watch?v=QgaTQ5-XfMM', desde: 0 }, // ← pegá acá el link de YouTube de la canción (y en "desde", el segundo donde arranca)
   instagram: { usuario: 'natiydani.boda', url: 'https://www.instagram.com/natiydani.boda/' }, // ← ejemplo, cambiar
   cuentas: {
@@ -745,12 +775,32 @@ const api = {
     await initSb();
     const { data, error } = await sb.rpc('boda_responder', { p_codigo: codigo, p_integrantes: integrantes, p_mensaje: mensaje });
     if (error) throw error; return data;
+  },
+  async temaAgregar(codigo, titulo, artista) {
+    if (DEMO) {
+      await pausa(300); const d = demoLeer(); const g = demoGrupo(d, codigo);
+      g.temas = [...(g.temas || []), { id: uid(), titulo, artista: artista || null, link: null, creado_at: new Date().toISOString() }];
+      demoGuardar(d); return demoVista(d, g);
+    }
+    await initSb();
+    const { data, error } = await sb.rpc('boda_tema_agregar', { p_codigo: codigo, p_titulo: titulo, p_artista: artista, p_link: '' });
+    if (error) throw error; return data;
+  },
+  async temaBorrar(codigo, id) {
+    if (DEMO) {
+      await pausa(150); const d = demoLeer(); const g = demoGrupo(d, codigo);
+      g.temas = (g.temas || []).filter(x => x.id !== id); demoGuardar(d); return demoVista(d, g);
+    }
+    await initSb();
+    const { data, error } = await sb.rpc('boda_tema_borrar', { p_codigo: codigo, p_tema: id });
+    if (error) throw error; return data;
   }
 };
 
 function mensajeError(e) {
   const m = String(e && (e.message || e)) || '';
   if (m.includes('plazo_vencido')) return 'El plazo para confirmar ya cerró. ' + t('Escribinos', 'Escríbannos') + ' y lo vemos.';
+  if (m.includes('demasiados_temas')) return t('Ya sumaste un montón de temas. ¡Gracias!', 'Ya sumaron un montón de temas. ¡Gracias!');
   if (m.includes('codigo_invalido')) return 'El código no es válido.';
   return 'Hubo un problema de conexión. Probá de nuevo en un ratito.';
 }
@@ -859,6 +909,8 @@ function mostrarInvitacion() {
   editando = !inv.respondido_at && inv.abierto;
   prepararBorrador();
   renderRsvp();
+  $('formTema').reset(); $('errorTema').textContent = '';
+  renderTemas();
   contenedor.focus({ preventScroll: true });
 }
 
@@ -911,6 +963,46 @@ $('linkPlaylist').href = BODA.playlist;
 $('instaHandle').textContent = '@' + BODA.instagram.usuario;
 $('instaLink').href = BODA.instagram.url;
 if (!BODA.cuentas.usd) $('btnUsd').classList.add('oculto');
+
+/* ---------------- Temas para la fiesta ---------------- */
+// Solo se actualiza inv.temas: así no se pisa una confirmación a medio completar.
+function renderTemas(nuevo) {
+  const temas = [...(inv.temas || [])].reverse(); // el último pedido, primero
+  $('misTemas').classList.toggle('oculto', !temas.length);
+  $('listaTemas').innerHTML = temas.map((x, k) => `
+    <li class="${nuevo && k === 0 ? 'nuevo' : ''}"><span class="tx">${esc(x.titulo)}${x.artista ? ` <small>${esc(x.artista)}</small>` : ''}</span><button class="quitar" type="button" data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.titulo)}">×</button></li>`).join('');
+  const ul = $('listaTemas'); ul.classList.remove('larga');
+  ul.classList.toggle('larga', ul.scrollHeight > ul.clientHeight + 2);
+  if (nuevo) ul.scrollTop = 0;
+}
+$('formTema').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('btnTema'); if (btn.disabled) return;
+  const titulo = $('temaTitulo').value.trim(), artista = $('temaArtista').value.trim();
+  if (!titulo) { $('errorTema').textContent = 'Falta el nombre del tema.'; $('temaTitulo').focus(); return; }
+  const c = codigo;
+  btn.disabled = true; btn.textContent = 'Sumando…'; $('errorTema').textContent = '';
+  try {
+    const data = await api.temaAgregar(c, titulo, artista);
+    if (c !== codigo) return;
+    inv.temas = (data && data.temas) || [];
+    $('formTema').reset(); document.activeElement.blur();
+    renderTemas(true); toast('¡Tema sumado! 🎶');
+  } catch (err) {
+    if (c === codigo) $('errorTema').textContent = mensajeError(err);
+  } finally { btn.disabled = false; btn.textContent = 'Sumar tema'; }
+});
+$('temaTitulo').addEventListener('input', () => { $('errorTema').textContent = ''; });
+$('temaTitulo').addEventListener('keydown', (e) => { if (e.key === 'Enter' && $('temaTitulo').value.trim() && !$('temaArtista').value) { e.preventDefault(); $('temaArtista').focus(); } });
+$('listaTemas').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-id]'); if (!b || b.disabled) return;
+  const c = codigo; b.disabled = true;
+  try {
+    const data = await api.temaBorrar(c, b.dataset.id);
+    if (c !== codigo) return;
+    inv.temas = (data && data.temas) || []; renderTemas(); toast('Tema quitado');
+  } catch (err) { b.disabled = false; toast(mensajeError(err)); }
+});
 
 /* ---------------- Ventanita ---------------- */
 let focoPrevio = null;

@@ -630,32 +630,32 @@ function vComida(v) {
   $('expInv').onclick = exportarInvitados;
 }
 
-const PLAYLIST = 'https://open.spotify.com/playlist/48eZ4otlz1gsSguqYAtLQ3?si=sxWiOSXARaaHsKrFgabrqA&utm_source=copy-link&pt=5f6184feb643f6ed88346b0de946812c&pi=yCPJioTQQ5Gl6';
+const PLAYLIST = 'https://open.spotify.com/playlist/48eZ4otlz1gsSguqYAtLQ3';
 const PLAYLIST_ID = '48eZ4otlz1gsSguqYAtLQ3';
 function vMusica(v) {
   const temas = [];
   datos.grupos.forEach(g => (g.temas || []).forEach(t => temas.push({ ...t, grupo: g.nombre })));
   temas.sort((a, b) => (a.creado_at || '').localeCompare(b.creado_at || ''));
   v.innerHTML = `
-    <div class="tarjeta" style="margin-top:0">
+    ${temas.length ? `<div class="tarjeta" style="margin-top:0">
+      <div class="fila-flex"><h2>Temas pedidos</h2><span class="muted">${temas.length}</span><span class="esp"></span>
+        <button class="btn suave chico" id="copiarTemas">Copiar lista</button></div>
+      <table class="t"><thead><tr><th>Tema</th><th>Artista</th><th></th></tr></thead><tbody>
+        ${temas.map(t => `<tr>
+          <td>${esc(t.titulo)}${t.link ? ` · <a href="${esc(t.link)}" target="_blank" rel="noopener nofollow">link</a>` : ''}
+            <div class="muted chiquito">${esc(t.grupo)} · <a href="https://open.spotify.com/search/${encodeURIComponent(t.titulo + ' ' + (t.artista || ''))}" target="_blank" rel="noopener">Buscar en Spotify</a></div></td>
+          <td>${esc(t.artista || '')}</td>
+          <td style="text-align:right"><button class="x" data-tema="${esc(t.id)}" aria-label="Borrar tema">×</button></td></tr>`).join('')}
+      </tbody></table></div>` : `<div class="tarjeta" style="margin-top:0"><h2>Temas pedidos</h2><div class="vacio">Todavía nadie pidió temas. Cuando un invitado sume uno desde la invitación, aparece acá.</div></div>`}
+    <div class="tarjeta">
       <div class="fila-flex" style="margin-bottom:10px"><h2 style="margin:0">Nuestra Playlist</h2><span class="esp"></span>
         <a class="btn chico" href="${esc(PLAYLIST)}" target="_blank" rel="noopener">Abrir en Spotify</a>
         <button class="btn suave chico" id="copiarPlaylist">Copiar link</button></div>
-      <p class="muted chiquito" style="margin:0 0 12px">Los invitados suman sus canciones directamente en Spotify. Acá abajo ves la lista tal como está ahora.</p>
+      <p class="muted chiquito" style="margin:0 0 12px">Los invitados la pueden escuchar; los temas los suman ustedes desde Spotify. Acá abajo ves la lista tal como está ahora.</p>
       <iframe title="Playlist de la boda en Spotify" src="https://open.spotify.com/embed/playlist/${PLAYLIST_ID}?utm_source=generator&theme=0"
         width="100%" height="452" style="border:0;border-radius:12px;display:block" loading="lazy"
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-    </div>
-    ${temas.length ? `<div class="tarjeta">
-      <div class="fila-flex"><h2>Temas pedidos desde la invitación vieja</h2><span class="muted">${temas.length}</span><span class="esp"></span>
-        <button class="btn suave chico" id="copiarTemas">Copiar lista</button></div>
-      <table class="t"><thead><tr><th>Tema</th><th>Artista</th><th class="ocultar-movil">Pedido por</th><th></th></tr></thead><tbody>
-        ${temas.map(t => `<tr>
-          <td>${esc(t.titulo)}${t.link ? ` · <a href="${esc(t.link)}" target="_blank" rel="noopener nofollow">link</a>` : ''}</td>
-          <td>${esc(t.artista || '')}</td>
-          <td class="ocultar-movil muted">${esc(t.grupo)}</td>
-          <td style="text-align:right"><button class="x" data-tema="${esc(t.id)}" aria-label="Borrar tema">×</button></td></tr>`).join('')}
-      </tbody></table></div>` : ''}`;
+    </div>`;
   $('copiarPlaylist').onclick = async () => {
     try { await navigator.clipboard.writeText(PLAYLIST); toast('Link de la playlist copiado'); } catch (e) { prompt('Copiá el link:', PLAYLIST); }
   };
